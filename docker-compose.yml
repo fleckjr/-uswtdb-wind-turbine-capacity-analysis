@@ -1,0 +1,34 @@
+# MySQL 8.4 LTS for the USWTDB project.
+#   cp .env.example .env      # then set MYSQL_PASSWORD and MYSQL_ROOT_PASSWORD
+#   docker compose up -d      # wait until `docker compose ps` shows "healthy"
+# The official image creates MYSQL_DATABASE and MYSQL_USER (with ALL PRIVILEGES on
+# that database only) on the FIRST start of an empty volume. Tables, views and data are
+# created by `python scripts/init_db.py` and `python scripts/load_data.py`.
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: uswtdb-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-uswtdb}
+      MYSQL_USER: ${MYSQL_USER:?set MYSQL_USER in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set MYSQL_PASSWORD in .env}
+      TZ: UTC
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    ports:
+      # bound to localhost only: the database is not exposed to the network
+      - "127.0.0.1:${MYSQL_PORT:-3306}:3306"
+    volumes:
+      - uswtdb_mysql_data:/var/lib/mysql        # persists across `docker compose down` / restarts
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+volumes:
+  uswtdb_mysql_data:

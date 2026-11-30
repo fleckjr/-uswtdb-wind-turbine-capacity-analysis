@@ -1,0 +1,50 @@
+training view inspection: {
+  "rows": 72047,
+  "projects": 1671,
+  "columns": [
+    "case_id",
+    "split_group",
+    "target_capacity_kw",
+    "rotor_diameter_m",
+    "hub_height_m",
+    "online_year",
+    "project_turbine_count",
+    "is_offshore",
+    "manufacturer_name",
+    "model_name",
+    "state_code",
+    "census_region",
+    "latitude",
+    "longitude"
+  ],
+  "missing_per_column": {
+    "manufacturer_name": 10,
+    "model_name": 1,
+    "state_code": 62,
+    "census_region": 62
+  },
+  "target_min_max": [
+    50,
+    13000
+  ],
+  "turbines_per_project_max": 377,
+  "distinct": {
+    "manufacturer_name": 56,
+    "census_region": 5,
+    "model_name": 307
+  },
+  "prohibited_columns_present": []
+}
+data: 72,047 rows / 1,671 projects | train 57,753 rows (1,336 projects) | test 14,294 rows (335 projects)
+session 2 registered
+  Mean baseline      [design           ] CV R2 -0.0150 | test R2 -0.0092 RMSE   966.0 MAE   623.2 |    1.1s {}
+  Linear Regression  [design           ] CV R2 0.8242 | test R2 0.8696 RMSE   347.2 MAE   254.6 |    0.8s {}
+  Decision Tree      [design           ] CV R2 0.9392 | test R2 0.9411 RMSE   233.4 MAE    85.5 |    1.1s {'max_depth': None, 'min_samples_leaf': 1}
+  Random Forest      [design           ] CV R2 0.9506 | test R2 0.9488 RMSE   217.5 MAE    80.9 |   23.7s {'max_depth': 20, 'min_samples_leaf': 5}
+  Gradient Boosting  [design           ] CV R2 0.9460 | test R2 0.9603 RMSE   191.6 MAE    99.9 |   68.3s {'learning_rate': 0.05, 'max_depth': 5}
+  Mean baseline      [design_plus_model] CV R2 -0.0150 | test R2 -0.0092 RMSE   966.0 MAE   623.2 |    0.3s {}
+  Linear Regression  [design_plus_model] CV R2 0.9689 | test R2 0.9345 RMSE   246.0 MAE    40.5 |    1.0s {}
+  Decision Tree      [design_plus_model] CV R2 0.9421 | test R2 0.9739 RMSE   155.3 MAE    30.8 |    2.4s {'max_depth': None, 'min_samples_leaf': 10}
+  Random Forest      [design_plus_model] CV R2 0.9643 | test R2 0.9255 RMSE   262.5 MAE    47.9 |   74.7s {'max_depth': 20, 'min_samples_leaf': 1}
+  Gradient Boosting  [design_plus_model] CV R2 0.9674 | test R2 0.9666 RMSE   175.8 MAE    43.6 |  364.1s {'learning_rate': 0.1, 'max_depth': 5}
+session 2 done in 545s; selected: Random Forest (design)

@@ -1,0 +1,30 @@
+# ---- secrets / local configuration (never commit) ----
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- local MySQL test server (socket / data directory) ----
+.mysql-local/
+mysql-data/
+
+# ---- model artifacts: only the selected model is distributed ----
+models/**/*.joblib
+!models/session_002/random_forest__design.joblib
+
+# ---- OS / editor / tools ----
+.DS_Store
+.idea/
+.vscode/
+~$*
+.claude/
+*.log
+*.tmp

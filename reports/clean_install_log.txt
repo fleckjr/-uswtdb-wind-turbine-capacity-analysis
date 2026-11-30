@@ -1,0 +1,267 @@
+
+================ 0. environment ================
+18:41:33
+repository copy: 102 files (exported from the git index = exactly what will be committed)
+Python 3.13.5
+MySQL 8.4.0, databases: mysql,information_schema,performance_schema,sys
+
+================ 1-2. create database and app user (what the Docker image does from .env), create .env from .env.example ================
+18:41:33
+$ cp .env.example .env
+[exit 0]
+.env written (password not shown); MYSQL_PORT=3308
+
+================ 3. Docker Compose ================
+18:41:33
+SKIPPED: Docker is not installed on this machine - an empty local MySQL 8.4.0 server on port 3308 is used instead.
+
+================ 4. clean Python environment ================
+18:41:33
+$ /opt/anaconda3/bin/python3 -m venv .venv
+[exit 0]
+$ .venv/bin/pip install -q --upgrade pip
+[exit 0]
+$ .venv/bin/pip install -q -r requirements.txt
+[exit 0]
+joblib==1.6.0
+mysql-connector-python==26.10.0
+numpy==2.5.5
+pandas==3.1.1
+plotly==7.2.0
+python-dotenv==1.2.4
+scikit-learn==1.9.1
+SQLAlchemy==2.0.58
+streamlit==1.67.0
+
+================ 5. initialise database ================
+18:41:50
+$ .venv/bin/python scripts/init_db.py
+applied sql/01_schema.sql (16 statements)
+applied sql/02_seed_reference.sql (1 statements)
+applied sql/03_views.sql (5 statements)
+schema objects: {'BASE TABLE': 16, 'VIEW': 5}
+[exit 0]
+
+================ 6. load dataset ================
+18:41:51
+$ .venv/bin/python scripts/load_data.py
+[run 1] source=data/raw/uswtdb.csv sha256=e500025cc519…
+[run 1] read 75,727 data rows (0 unparseable)
+[run 1] staged: 75,727 new, 0 changed, 0 unchanged
+[run 1] transform steps done: 75,727 turbines inserted, 0 updated
+[run 1] COMMIT ok
+{
+  "run_id": 1,
+  "status": "success",
+  "seconds": 22.7,
+  "rows_read": 75727,
+  "rows_unparseable": 0,
+  "rows_staged_new": 75727,
+  "rows_staged_changed": 0,
+  "rows_staged_unchanged": 0,
+  "rows_missing_from_source": 0,
+  "rows_rejected": 0,
+  "values_cleaned": 151652,
+  "counties_inserted": 712,
+  "manufacturers_inserted": 62,
+  "models_inserted": 354,
+  "projects_inserted": 1967,
+  "turbines_inserted": 75727,
+  "turbines_updated": 0
+}
+[exit 0]
+
+================ 6b. load again (idempotency) ================
+18:42:14
+  "rows_staged_new": 0,
+  "rows_staged_changed": 0,
+  "projects_inserted": 0,
+  "turbines_inserted": 0,
+  "turbines_updated": 0
+
+================ 7. verify database records ================
+18:42:25
+## 1. Row counts
+
+| Table | Rows |
+|---|---|
+| ingestion_run | 2 |
+| data_quality_log | 54 |
+| stg_uswtdb_raw | 75,727 |
+| stg_turbine_clean | 75,727 |
+| state | 56 |
+| county | 712 |
+| manufacturer | 62 |
+| turbine_model | 354 |
+| project | 1,967 |
+| turbine | 75,727 |
+| ml_training_session | 0 |
+| ml_split_project | 0 |
+| ml_model_run | 0 |
+| ml_model_metric | 0 |
+| ml_feature_importance | 0 |
+| prediction | 0 |
+
+| View | Rows |
+|---|---|
+| v_turbine_detail | 75,727 |
+| v_project_summary | 1,967 |
+| v_ml_training_set | 72,047 |
+| v_capacity_by_year | 41 |
+| v_model_leaderboard | 0 |
+
+## 2. Ingestion runs
+## 4. Derived project-grouping key
+
+| Check | Value |
+|---|---|
+| projects | 1967 |
+| distinct project_key values | 1967 |
+| natural-key groups with >1 project row (must be 0) | 0 |
+| projects with NULL online_year | 69 |
+| projects with NULL project_capacity_mw | 222 |
+| projects with unknown-name placeholder | 224 |
+| projects created by collision split | 6 |
+| projects without turbines (must be 0) | 0 |
+| turbines without project (must be 0) | 0 |
+
+Turbine rows vs reported `p_tnum`:
+## 6. Referential integrity and constraints
+
+| Check | Value |
+|---|---|
+| turbine.project_id orphans | 0 |
+| turbine.model_id orphans | 0 |
+| turbine.county_fips orphans | 0 |
+| turbine_model.manufacturer_id orphans | 0 |
+| county.state_code orphans | 0 |
+| foreign-key constraints defined | 18 |
+| CHECK constraints defined | 29 |
+| secondary indexes (non-PK) | 28 |
+
+================ 8. SQL analytics ================
+18:42:26
+$ .venv/bin/python scripts/run_analytics.py
+executed 10 queries for 8 questions
+wrote <clean-clone>/reports/phase4_analytics_report.md
+wrote <clean-clone>/reports/phase4_analytics_report.html and 17 figures
+[exit 0]
+$ .venv/bin/python scripts/predict.py analytics q06
+What is the average capacity of offshore versus onshore turbines?
+
+[q06_offshore_vs_onshore.sql] 2 rows
+location_type  turbines  turbines_with_capacity  projects  avg_capacity_kw  min_capacity_kw  max_capacity_kw  avg_rotor_diameter_m  avg_hub_height_m  first_year  last_year
+     Offshore        79                      79         5          11417.7             6000            13000                 204.3             132.5        2016       2025
+      Onshore     75648                   72366      1962           2168.6               50             6100                 102.1              83.9        1982       2025
+[exit 0]
+
+================ 9. register + load the selected trained model (no retraining) ================
+18:42:35
+$ .venv/bin/python scripts/register_model.py
+model files verified (SHA-256): random_forest__design.joblib
+training data verified: v_ml_training_set SHA-256 31de419ffed2631c… matches the session
+registered session 2: 10 model runs, 1671 split projects (0 project ids remapped), selected model run 14 (Random Forest, design)
+[exit 0]
+$ .venv/bin/python scripts/register_model.py
+model files verified (SHA-256): random_forest__design.joblib
+training data verified: v_ml_training_set SHA-256 31de419ffed2631c… matches the session
+session 2 is already registered: nothing to do
+[exit 0]
+$ .venv/bin/python scripts/predict.py model-info
+selected model : Random Forest (RandomForestRegressor, feature set 'design')
+model run / session : 14 / 2 (trained 2026-11-29 17:51:42.912000)
+training data  : 57,753 turbines in 1,336 projects; test 14,294 turbines in 335 projects
+CV R²          : 0.9506 ± 0.0322  (5-fold grouped)
+test R² / RMSE / MAE : 0.9488 / 217.5 kW / 80.9 kW
+permutation importance (drop in test R²):
+         feature_name  importance  importance_std
+     rotor_diameter_m    1.055222        0.010228
+         hub_height_m    0.113937        0.003228
+    manufacturer_name    0.061612        0.002053
+        census_region    0.037473        0.000446
+          online_year    0.028379        0.000824
+            longitude    0.026157        0.000476
+          is_offshore    0.016160        0.000091
+project_turbine_count    0.013232        0.001151
+             latitude    0.003081        0.000612
+
+all models in this session:
+ model_run_id        model_name       feature_set  is_selected  cv_mean_r2  train_r2   test_r2  test_rmse_kw  test_mae_kw
+           14     Random Forest            design            1    0.950574  0.999413  0.948848    217.475783    80.889115
+           15 Gradient Boosting            design            0    0.946013  0.994788  0.960300    191.591189    99.855142
+           13     Decision Tree            design            0    0.939184  1.000000  0.941060    233.445584    85.475164
+           12 Linear Regression            design            0    0.824193  0.845519  0.869610    347.217704   254.638784
+           11     Mean baseline            design            0   -0.014985  0.000000 -0.009237    965.998396   623.187757
+           17 Linear Regression design_plus_model            0    0.968897  0.996306  0.934538    246.022240    40.505525
+           20 Gradient Boosting design_plus_model            0    0.967445  0.998632  0.966569    175.815189    43.593687
+           19     Random Forest design_plus_model            0    0.964313  0.999978  0.925476    262.498438    47.918509
+           18     Decision Tree design_plus_model            0    0.942087  0.999680  0.973910    155.315831    30.842949
+           16     Mean baseline design_plus_model            0   -0.014985  0.000000 -0.009237    965.998396   623.187757
+[exit 0]
+
+================ 10. prediction ================
+18:42:40
+$ .venv/bin/python scripts/predict.py predict --rotor 127 --hub 89 --year 2021 --manufacturer GE Wind --model GE2.8-127 --state TX --turbines 100 --lat 32.5 --lon -100.4
+predicted rated capacity: 2,819.4 kW (model run 14, Random Forest)
+stored as prediction #1 at 2026-11-29 18:42:41.314000
+  note: model name is stored with the prediction but not used by the selected 'design' model (t_model excluded to avoid target leakage)
+[exit 0]
+$ .venv/bin/python scripts/predict.py predict --rotor 150 --hub 60 --year 1900 --manufacturer Acme
+invalid input:
+  - online_year must be between 1975 and 2050 (got 1900)
+  - hub_height_m (60) must exceed the rotor radius (75 m), otherwise the blades would reach the ground
+  - unknown manufacturer 'Acme' (must exist in the manufacturer table)
+[exit 2]
+
+================ 11. prediction history ================
+18:42:42
+$ .venv/bin/python scripts/predict.py history
+ prediction_id              created_at  model_run_id      ml_model  session_id  rotor_diameter_m  hub_height_m  online_year  turbine_count  is_offshore manufacturer_name turbine_model state_code  latitude  longitude  predicted_capacity_kw source
+             1 2026-11-29 18:42:41.314            14 Random Forest           2             127.0          89.0         2021            100            0           GE Wind     GE2.8-127         TX      32.5     -100.4                 2819.4    cli
+[exit 0]
+$ .venv/bin/python scripts/predict.py show 1
+{
+  "prediction_id": 1,
+  "created_at": "2026-11-29 18:42:41.314000",
+  "model_run_id": 14,
+  "ml_model": "Random Forest",
+  "session_id": 2,
+  "rotor_diameter_m": "127.0",
+  "hub_height_m": "89.0",
+  "online_year": 2021,
+  "turbine_count": 100,
+  "is_offshore": 0,
+
+================ 12. launch Streamlit ================
+18:42:44
+health endpoint: ok
+
+================ 13. automated test suites ================
+18:42:45
+--- check_pipeline
+21/21 checks passed
+[exit 0]
+--- test_analytics
+66/66 checks passed
+[exit 0]
+--- test_ml
+[SKIP] persistence: Mean baseline [design]: model file not distributed (models/session_002/mean_baseline__design.joblib)
+[SKIP] persistence: Linear Regression [design]: model file not distributed (models/session_002/linear_regression__design.joblib)
+[SKIP] persistence: Decision Tree [design]: model file not distributed (models/session_002/decision_tree__design.joblib)
+[SKIP] persistence: Gradient Boosting [design]: model file not distributed (models/session_002/gradient_boosting__design.joblib)
+[SKIP] persistence: Mean baseline [design_plus_model]: model file not distributed (models/session_002/mean_baseline__design_plus_model.joblib)
+[SKIP] persistence: Linear Regression [design_plus_model]: model file not distributed (models/session_002/linear_regression__design_plus_model.joblib)
+[SKIP] persistence: Decision Tree [design_plus_model]: model file not distributed (models/session_002/decision_tree__design_plus_model.joblib)
+[SKIP] persistence: Random Forest [design_plus_model]: model file not distributed (models/session_002/random_forest__design_plus_model.joblib)
+[SKIP] persistence: Gradient Boosting [design_plus_model]: model file not distributed (models/session_002/gradient_boosting__design_plus_model.joblib)
+28/28 checks passed, 9 model files not present (their 6 checks each skipped)
+[exit 0]
+--- test_integration
+57/57 checks passed
+[exit 0]
+--- test_ui
+46/46 checks passed
+[exit 0]
+
+================ done ================
+18:43:50

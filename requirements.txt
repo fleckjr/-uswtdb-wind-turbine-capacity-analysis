@@ -1,0 +1,11 @@
+# Exact versions tested for this project (Python 3.13.5).
+# scikit-learn must match the version the shipped model was trained with (see models/session_002/manifest.json).
+SQLAlchemy==2.0.58
+mysql-connector-python==26.10.0
+python-dotenv==1.2.4
+pandas==3.1.1
+numpy==2.5.5
+scikit-learn==1.9.1
+joblib==1.6.0
+plotly==7.2.0
+streamlit==1.67.0

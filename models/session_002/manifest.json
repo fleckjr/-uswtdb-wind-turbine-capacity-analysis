@@ -1,0 +1,309 @@
+{
+  "session_id": 2,
+  "training_view": "v_ml_training_set",
+  "training_data_sha256": "31de419ffed2631c6052d1c66cd6a0eb5f7ba3d9ac2df94178b9e7399b8605c9",
+  "target": "target_capacity_kw",
+  "target_unit": "kW",
+  "random_seed": 42,
+  "required_inputs": {
+    "rotor_diameter_m": "float, metres",
+    "hub_height_m": "float, metres",
+    "online_year": "int, project online year",
+    "project_turbine_count": "int, turbines in project (p_tnum)",
+    "is_offshore": "0/1",
+    "latitude": "float, decimal degrees",
+    "longitude": "float, decimal degrees",
+    "manufacturer_name": "str or None (rare/unknown -> infrequent bucket)",
+    "census_region": "Northeast/Midwest/South/West/Territory or None",
+    "model_name": "str or None (design_plus_model feature set only)"
+  },
+  "prohibited_features": [
+    "case_id",
+    "p_cap",
+    "project_capacity_mw",
+    "project_id",
+    "rated_capacity_kw",
+    "rotor_swept_area_m2",
+    "split_group",
+    "t_cap",
+    "t_rsa",
+    "t_ttlh",
+    "target_capacity_kw",
+    "total_height_m"
+  ],
+  "library_versions": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0"
+  },
+  "selected_model": {
+    "model_run_id": 14,
+    "file": "random_forest__design.joblib"
+  },
+  "models": [
+    {
+      "model_run_id": 11,
+      "model_name": "Mean baseline",
+      "feature_set": "design",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region"
+      ],
+      "best_params": {},
+      "file": "mean_baseline__design.joblib",
+      "sha256": "0f55aabd9d1f547e95a29f529754cfc4ff898d6c97356a5532383ca8d1ca9322",
+      "test_metrics": {
+        "r2": -0.0092,
+        "rmse_kw": 965.9984,
+        "mae_kw": 623.1878
+      }
+    },
+    {
+      "model_run_id": 12,
+      "model_name": "Linear Regression",
+      "feature_set": "design",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region"
+      ],
+      "best_params": {},
+      "file": "linear_regression__design.joblib",
+      "sha256": "e8b840d973e7ca1f7d095b731c3e3a3c2f12f8524fdc87fb6d5e0d0f6f383a59",
+      "test_metrics": {
+        "r2": 0.8696,
+        "rmse_kw": 347.2177,
+        "mae_kw": 254.6388
+      }
+    },
+    {
+      "model_run_id": 13,
+      "model_name": "Decision Tree",
+      "feature_set": "design",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region"
+      ],
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "file": "decision_tree__design.joblib",
+      "sha256": "51903f5e50f2bc28b033e79aa082ebd7ce17be2150404e5736b23b2c1acbea24",
+      "test_metrics": {
+        "r2": 0.9411,
+        "rmse_kw": 233.4456,
+        "mae_kw": 85.4752
+      }
+    },
+    {
+      "model_run_id": 14,
+      "model_name": "Random Forest",
+      "feature_set": "design",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region"
+      ],
+      "best_params": {
+        "max_depth": 20,
+        "min_samples_leaf": 5
+      },
+      "file": "random_forest__design.joblib",
+      "sha256": "8c4f7e7cd2ca69fd33ebd080ee4e5ea4dceea27cd2032027565eec4780094544",
+      "test_metrics": {
+        "r2": 0.9488,
+        "rmse_kw": 217.4758,
+        "mae_kw": 80.8891
+      }
+    },
+    {
+      "model_run_id": 15,
+      "model_name": "Gradient Boosting",
+      "feature_set": "design",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region"
+      ],
+      "best_params": {
+        "learning_rate": 0.05,
+        "max_depth": 5
+      },
+      "file": "gradient_boosting__design.joblib",
+      "sha256": "0f89a58c328c10525bf794805ee60abc35bbc8784c5651d966252dbb91311996",
+      "test_metrics": {
+        "r2": 0.9603,
+        "rmse_kw": 191.5912,
+        "mae_kw": 99.8551
+      }
+    },
+    {
+      "model_run_id": 16,
+      "model_name": "Mean baseline",
+      "feature_set": "design_plus_model",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region",
+        "model_name"
+      ],
+      "best_params": {},
+      "file": "mean_baseline__design_plus_model.joblib",
+      "sha256": "42854f400bafecf3cce6e376ba9a464d0178e3183112fcd091b0d1e89565b892",
+      "test_metrics": {
+        "r2": -0.0092,
+        "rmse_kw": 965.9984,
+        "mae_kw": 623.1878
+      }
+    },
+    {
+      "model_run_id": 17,
+      "model_name": "Linear Regression",
+      "feature_set": "design_plus_model",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region",
+        "model_name"
+      ],
+      "best_params": {},
+      "file": "linear_regression__design_plus_model.joblib",
+      "sha256": "99df6553724dd393cf16e929c91ed57ca09e916b3d4c9484f1e6fe9c2d4a8a7e",
+      "test_metrics": {
+        "r2": 0.9345,
+        "rmse_kw": 246.0222,
+        "mae_kw": 40.5055
+      }
+    },
+    {
+      "model_run_id": 18,
+      "model_name": "Decision Tree",
+      "feature_set": "design_plus_model",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region",
+        "model_name"
+      ],
+      "best_params": {
+        "max_depth": null,
+        "min_samples_leaf": 10
+      },
+      "file": "decision_tree__design_plus_model.joblib",
+      "sha256": "b1a75e4750a600b596627680080c2b0c5efedbe12507f07398f704a9155716c9",
+      "test_metrics": {
+        "r2": 0.9739,
+        "rmse_kw": 155.3158,
+        "mae_kw": 30.8429
+      }
+    },
+    {
+      "model_run_id": 19,
+      "model_name": "Random Forest",
+      "feature_set": "design_plus_model",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region",
+        "model_name"
+      ],
+      "best_params": {
+        "max_depth": 20,
+        "min_samples_leaf": 1
+      },
+      "file": "random_forest__design_plus_model.joblib",
+      "sha256": "aa0407a0f7022abf62b4d905c0b920f5f370e21cb7af45e2c1d416f876a8b8d9",
+      "test_metrics": {
+        "r2": 0.9255,
+        "rmse_kw": 262.4984,
+        "mae_kw": 47.9185
+      }
+    },
+    {
+      "model_run_id": 20,
+      "model_name": "Gradient Boosting",
+      "feature_set": "design_plus_model",
+      "features": [
+        "rotor_diameter_m",
+        "hub_height_m",
+        "online_year",
+        "project_turbine_count",
+        "is_offshore",
+        "latitude",
+        "longitude",
+        "manufacturer_name",
+        "census_region",
+        "model_name"
+      ],
+      "best_params": {
+        "learning_rate": 0.1,
+        "max_depth": 5
+      },
+      "file": "gradient_boosting__design_plus_model.joblib",
+      "sha256": "dae4d42bfa6c48a9543dae29db59e0daabe81a94f8c52bca76e53127d970857d",
+      "test_metrics": {
+        "r2": 0.9666,
+        "rmse_kw": 175.8152,
+        "mae_kw": 43.5937
+      }
+    }
+  ]
+}

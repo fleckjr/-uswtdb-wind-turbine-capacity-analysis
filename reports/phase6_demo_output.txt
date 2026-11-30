@@ -1,0 +1,84 @@
+$ python scripts/predict.py predict --rotor 127 --hub 89 --year 2021 --manufacturer "GE Wind" --model GE2.8-127 --state TX --turbines 100 --lat 32.5 --lon -100.4
+predicted rated capacity: 2,819.4 kW (model run 14, Random Forest)
+stored as prediction #7 at 2026-11-29 18:08:25.037000
+  note: model name is stored with the prediction but not used by the selected 'design' model (t_model excluded to avoid target leakage)
+
+$ python scripts/predict.py predict --rotor 77 --hub 80 --year 2008 --manufacturer "GE Wind" --model GE1.5-77 --state IA --turbines 50 --lat 42.0 --lon -94.0
+predicted rated capacity: 1,500.0 kW (model run 14, Random Forest)
+stored as prediction #8 at 2026-11-29 18:08:26.087000
+  note: model name is stored with the prediction but not used by the selected 'design' model (t_model excluded to avoid target leakage)
+
+$ python scripts/predict.py predict --rotor 150 --hub 60 --year 2030 --manufacturer Acme --state ZZ
+invalid input:
+  - hub_height_m (60) must exceed the rotor radius (75 m), otherwise the blades would reach the ground
+  - unknown manufacturer 'Acme' (must exist in the manufacturer table)
+  - unknown state code 'ZZ'
+
+$ python scripts/predict.py history --manufacturer "GE Wind"
+ prediction_id              created_at  model_run_id      ml_model  session_id  rotor_diameter_m  hub_height_m  online_year  turbine_count  is_offshore manufacturer_name turbine_model state_code  latitude  longitude  predicted_capacity_kw source
+             8 2026-11-29 18:08:26.087            14 Random Forest           2              77.0          80.0         2008             50            0           GE Wind      GE1.5-77         IA      42.0      -94.0                 1500.0    cli
+             7 2026-11-29 18:08:25.037            14 Random Forest           2             127.0          89.0         2021            100            0           GE Wind     GE2.8-127         TX      32.5     -100.4                 2819.4    cli
+
+$ python scripts/predict.py compare 7 8
+                                               #7                          #8
+created_at             2026-11-29 18:08:25.037000  2026-11-29 18:08:26.087000
+model_run_id                                   14                          14
+ml_model                            Random Forest               Random Forest
+session_id                                      2                           2
+rotor_diameter_m                            127.0                        77.0
+hub_height_m                                 89.0                        80.0
+online_year                                  2021                        2008
+turbine_count                                 100                          50
+is_offshore                                     0                           0
+manufacturer_name                         GE Wind                     GE Wind
+turbine_model                           GE2.8-127                    GE1.5-77
+state_code                                     TX                          IA
+latitude                                     32.5                        42.0
+longitude                                  -100.4                       -94.0
+predicted_capacity_kw                      2819.4                      1500.0
+source                                        cli                         cli
+
+$ python scripts/predict.py show 7
+{
+  "prediction_id": 7,
+  "created_at": "2026-11-29 18:08:25.037000",
+  "model_run_id": 14,
+  "ml_model": "Random Forest",
+  "session_id": 2,
+  "rotor_diameter_m": "127.0",
+  "hub_height_m": "89.0",
+  "online_year": 2021,
+  "turbine_count": 100,
+  "is_offshore": 0,
+  "manufacturer_name": "GE Wind",
+  "turbine_model": "GE2.8-127",
+  "state_code": "TX",
+  "latitude": "32.500000",
+  "longitude": "-100.400000",
+  "predicted_capacity_kw": 2819.4,
+  "input_json": {
+    "source": "cli",
+    "warnings": [
+      "model name is stored with the prediction but not used by the selected 'design' model (t_model excluded to avoid target leakage)"
+    ],
+    "model_name": "Random Forest",
+    "session_id": 2,
+    "user_input": {
+      "model_name": "GE2.8-127",
+      "state_code": "TX",
+      "manufacturer_name": "GE Wind"
+    },
+    "feature_set": "design",
+    "feature_vector": {
+      "latitude": 32.5,
+      "longitude": -100.4,
+      "is_offshore": 0.0,
+      "online_year": 2021.0,
+      "hub_height_m": 89.0,
+      "census_region": "South",
+      "rotor_diameter_m": 127.0,
+      "manufacturer_name": "GE Wind",
+      "project_turbine_count": 100.0
+    }
+  }
+}

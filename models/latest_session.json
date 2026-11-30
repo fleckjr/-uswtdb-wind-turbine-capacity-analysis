@@ -1,0 +1,5 @@
+{
+  "session_id": 2,
+  "manifest": "models/session_002/manifest.json",
+  "selected_artifact": "models/session_002/random_forest__design.joblib"
+}
