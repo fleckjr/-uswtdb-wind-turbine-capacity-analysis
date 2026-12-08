@@ -217,7 +217,7 @@ All scores are on the same held-out test projects. Source: `ml_model_metric`, tr
 
 **Prerequisites:** Git, **Python 3.12+** (tested with 3.13.5; `pip install` fails on 3.11 because NumPy 2.5.5 requires 3.12), and either **Docker Desktop** or your own **MySQL 8.0/8.4** server. All commands run from the repository root.
 
-Each step below has a **macOS / Linux** version (Terminal: zsh or bash) and a **Windows** version (PowerShell). Where only one block is shown, the command is the same on every platform.
+Each step below has a **macOS / Linux** version (Terminal: zsh or bash) and a **Windows** version for **Command Prompt** (`cmd.exe`). Where only one block is shown, the command is the same on every platform, including Command Prompt.
 
 > **Windows prerequisites.**
 > - **Python:** install the 64-bit Python 3.12 or 3.13 from [python.org](https://www.python.org/downloads/windows/). Tick **"Add python.exe to PATH"** in the installer. The `py` launcher is installed alongside it.
@@ -225,7 +225,7 @@ Each step below has a **macOS / Linux** version (Terminal: zsh or bash) and a **
 > - **MySQL, choose one:**
 >   - [Docker Desktop](https://www.docker.com/products/docker-desktop/), which needs WSL 2;
 >   - the [MySQL Installer for Windows](https://dev.mysql.com/downloads/installer/), using MySQL Server 8.4.
-> - **Shell:** use **PowerShell**, not `cmd.exe`, for the commands below.
+> - **Shell:** open **Command Prompt**: press Start, type `cmd` and press Enter. Every Windows command in this README is written for Command Prompt; PowerShell is not needed.
 
 **1. Clone the repository** (all platforms):
 
@@ -245,9 +245,9 @@ macOS / Linux:
 python3 -m venv .venv
 ```
 
-Windows (PowerShell). The `py` launcher picks the installed 3.12+ version; use `py -3.12` if you have 3.12 instead of 3.13:
+Windows (Command Prompt). The `py` launcher selects the Python version; use `py -3.12` if you have 3.12 instead of 3.13:
 
-```powershell
+```bat
 py -3.13 -m venv .venv
 ```
 
@@ -259,19 +259,11 @@ macOS / Linux:
 source .venv/bin/activate
 ```
 
-Windows (PowerShell):
+Windows (Command Prompt):
 
-```powershell
-.venv\Scripts\Activate.ps1
+```bat
+.venv\Scripts\activate.bat
 ```
-
-If PowerShell says *"running scripts is disabled on this system"*, allow local scripts for your user account once, then activate again:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-```
-
-In `cmd.exe`, the activation command is `.venv\Scripts\activate.bat`.
 
 Once the environment is active, the prompt starts with `(.venv)` and the command `python` points to the project's Python on every platform. All later steps therefore use `python`.
 
@@ -289,10 +281,10 @@ macOS / Linux:
 cp .env.example .env
 ```
 
-Windows (PowerShell):
+Windows (Command Prompt):
 
-```powershell
-Copy-Item .env.example .env
+```bat
+copy .env.example .env
 ```
 
 Edit `.env` and choose your own values for `MYSQL_PASSWORD` and `MYSQL_ROOT_PASSWORD`:
@@ -319,8 +311,8 @@ Wait until the `uswtdb-mysql` container shows `healthy`. The container creates t
 | | macOS | Linux | Windows |
 |---|---|---|---|
 | Install | [MySQL Community Server](https://dev.mysql.com/downloads/mysql/) `.dmg` (installs to `/usr/local/mysql`) | your distribution's `mysql-server` package | MySQL Installer: choose **Server only**, keep port 3306, and set a root password |
-| Start | System Settings → MySQL → Start | `sudo systemctl start mysql` | Runs as the Windows service `MySQL84`, which starts automatically. Otherwise run `Start-Service MySQL84` in an administrator PowerShell |
-| Open the client | `/usr/local/mysql/bin/mysql -u root -p` | `sudo mysql` or `mysql -u root -p` | `& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
+| Start | System Settings → MySQL → Start | `sudo systemctl start mysql` | Runs as the Windows service `MySQL84`, which starts automatically. Otherwise open Command Prompt **as administrator** and run `net start MySQL84` |
+| Open the client | `/usr/local/mysql/bin/mysql -u root -p` | `sudo mysql` or `mysql -u root -p` | `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
 
 In the client, as a MySQL administrator, create an empty database and a user:
 
@@ -339,7 +331,7 @@ Then set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_P
 
 ## 12. Database initialisation
 
-> **All platforms from here on.** With the virtual environment active, the commands in sections 12–15 are identical on macOS, Linux and Windows. PowerShell accepts the forward slashes in `scripts/…` and `app/…`, so the commands can be copied as they are.
+> **All platforms from here on.** With the virtual environment active, the commands in sections 12–15 are identical on macOS, Linux and Windows. On Windows, run them in Command Prompt exactly as written: the forward slashes in `scripts/…` and `app/…` are read by Python, which accepts them.
 
 This creates all 16 tables, keys, constraints, indexes, reference data and the 5 views. It's safe to re-run; no table has to be created by hand.
 
@@ -449,8 +441,8 @@ All six Streamlit pages, run headlessly against MySQL. Writes `ui_tests.md`.
 
 | Symptom | Fix |
 |---|---|
-| `Environment variable MYSQL_USER is not set` | Create `.env`: run `cp .env.example .env` on macOS/Linux, or `Copy-Item .env.example .env` on Windows. Fill it in, and run the scripts from the repository root |
-| `Can't connect to MySQL server` / `OperationalError 2003` | Check that MySQL is running and that `MYSQL_HOST` / `MYSQL_PORT` in `.env` match:<br>• Docker: `docker compose ps` should show `healthy`.<br>• Windows service: `Get-Service MySQL84` should show `Running`.<br>• macOS: check System Settings → MySQL |
+| `Environment variable MYSQL_USER is not set` | Create `.env`: run `cp .env.example .env` on macOS/Linux, or `copy .env.example .env` on Windows. Fill it in, and run the scripts from the repository root |
+| `Can't connect to MySQL server` / `OperationalError 2003` | Check that MySQL is running and that `MYSQL_HOST` / `MYSQL_PORT` in `.env` match:<br>• Docker: `docker compose ps` should show `healthy`.<br>• Windows service: `sc query MySQL84` should show `RUNNING`.<br>• macOS: check System Settings → MySQL |
 | Port 3306 already in use (`docker compose up` fails) | Find what is using it:<br>• macOS/Linux: `lsof -i :3306`<br>• Windows: `netstat -ano \| findstr :3306`<br>Then set `MYSQL_PORT=3307` (or another free port) in `.env` and run `docker compose up -d` again |
 | `Access denied for user` | The container creates the user only on the **first** start of an empty volume. If you changed the password later, run `docker compose down -v` (**deletes the database volume**), then `docker compose up -d` and redo steps 12–13 |
 | `Access denied; you need SYSTEM_USER` when re-creating views | The views were created by a MySQL admin account. Drop them as that admin, or recreate the database, then run `init_db.py` as the app user |
@@ -459,11 +451,10 @@ All six Streamlit pages, run headlessly against MySQL. Writes `ui_tests.md`.
 | `SHA-256 … does not match` | The model file is corrupted or modified. Restore it with `git checkout -- models/` |
 | scikit-learn `InconsistentVersionWarning` or unpickling errors | Install the exact versions: `pip install -r requirements.txt` (the model was trained with scikit-learn 1.9.1) |
 | `ml_report.py` says model files are missing | Expected in a fresh clone. The committed report already holds the results; run `train_models.py` to regenerate everything |
-| `python: command not found` / `ModuleNotFoundError` / packages missing | Activate the virtual environment:<br>• macOS/Linux: `source .venv/bin/activate`<br>• Windows: `.venv\Scripts\Activate.ps1` |
-| Windows: `running scripts is disabled on this system` when activating | Run `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` once, then activate again |
-| Windows: `python` opens the Microsoft Store or is not recognised | Install Python from python.org with **"Add python.exe to PATH"** ticked, or use the launcher: `py -3.13 -m venv .venv`. You can also turn off the `python.exe` App execution alias in Settings → Apps → Advanced app settings |
+| `python: command not found` / `ModuleNotFoundError` / packages missing | Activate the virtual environment:<br>• macOS/Linux: `source .venv/bin/activate`<br>• Windows: `.venv\Scripts\activate.bat` |
+| Windows: `python` opens the Microsoft Store, or `'python' is not recognized` | Install Python from python.org with **"Add python.exe to PATH"** ticked, or use the launcher: `py -3.13 -m venv .venv`. You can also turn off the `python.exe` App execution alias in Settings → Apps → Advanced app settings |
 | Windows: `pip install` tries to compile NumPy or scikit-learn | You are on 32-bit Python or Python older than 3.12. Install 64-bit Python 3.12+, delete `.venv`, and recreate it |
-| Windows: `mysql` is not recognised | The MySQL client is not on `PATH`. Call it with its full path: `& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
+| Windows: `'mysql' is not recognized as an internal or external command` | The MySQL client is not on `PATH`. Call it with its full path: `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
 | Streamlit page shows "Could not …" | The message names the cause. Usually MySQL isn't running or steps 12–13 haven't been done |
 
 ## Repository layout
