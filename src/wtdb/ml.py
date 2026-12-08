@@ -115,7 +115,7 @@ def prepare_features(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def data_sha256(df: pd.DataFrame) -> str:
-    return hashlib.sha256(df.to_csv(index=False).encode("utf-8")).hexdigest()
+    return hashlib.sha256(df.to_csv(index=False, lineterminator="\n").encode("utf-8")).hexdigest()
 
 
 def inspect_training_data(df: pd.DataFrame) -> dict:
