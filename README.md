@@ -215,17 +215,192 @@ All scores are on the same held-out test projects. Source: `ml_model_metric`, tr
 
 ## 11. Installation
 
-**Prerequisites:** Git, **Python 3.12+** (tested with 3.13.5; `pip install` fails on 3.11 because NumPy 2.5.5 requires 3.12), and either **Docker Desktop** or your own **MySQL 8.0/8.4** server. All commands run from the repository root.
+**Prerequisites:** Git, **Python 3.12+** (tested with 3.13.5; `pip install` fails on 3.11 because NumPy 2.5.5 requires 3.12), and either **Docker Desktop** or your own **MySQL 8.0/8.4** server. If any of these are missing, **step 0** below installs them from the command line. From step 1 on, all commands run from the repository root.
 
 Each step below has a **macOS / Linux** version (Terminal: zsh or bash) and a **Windows** version for **Command Prompt** (`cmd.exe`). Where only one block is shown, the command is the same on every platform, including Command Prompt.
 
-> **Windows prerequisites.**
-> - **Python:** install the 64-bit Python 3.12 or 3.13 from [python.org](https://www.python.org/downloads/windows/). Tick **"Add python.exe to PATH"** in the installer. The `py` launcher is installed alongside it.
-> - **Git:** install [Git for Windows](https://git-scm.com/download/win).
-> - **MySQL, choose one:**
->   - [Docker Desktop](https://www.docker.com/products/docker-desktop/), which needs WSL 2;
->   - the [MySQL Installer for Windows](https://dev.mysql.com/downloads/installer/), using MySQL Server 8.4.
-> - **Shell:** open **Command Prompt**: press Start, type `cmd` and press Enter. Every Windows command in this README is written for Command Prompt; PowerShell is not needed.
+**0. Install the tools.** This step is for a computer that has none of them yet; skip anything you already have. You need:
+- Python 3.12 or newer;
+- Git;
+- a MySQL server, from one of two routes:
+  - **Route A: Docker.** Docker runs MySQL for you. This is used in step 6, Option A.
+  - **Route B: MySQL installed directly.** This is used in step 6, Option B.
+
+Open the section for your system.
+
+<details>
+<summary><b>Windows: install everything from Command Prompt</b></summary>
+
+Open **Command Prompt**: press Start, type `cmd` and press Enter. Every Windows command in this README is written for Command Prompt; PowerShell is not needed. The tools are installed with **winget**, which is built into Windows 11 and up-to-date Windows 10. Check that it is there:
+
+```bat
+winget --version
+```
+
+If you get `'winget' is not recognized`, install **App Installer** from the Microsoft Store, then open a new Command Prompt.
+
+Install Python and Git:
+
+```bat
+winget install -e --id Python.Python.3.13
+```
+
+```bat
+winget install -e --id Git.Git
+```
+
+**Route A: Docker.** Docker Desktop needs WSL 2. Open Command Prompt **as administrator** (right-click Command Prompt → *Run as administrator*) and run:
+
+```bat
+wsl --install
+```
+
+Restart the computer, then install Docker Desktop:
+
+```bat
+winget install -e --id Docker.DockerDesktop
+```
+
+Start **Docker Desktop** from the Start menu and wait until it says *Engine running*.
+
+**Route B: MySQL installed directly.** The `--interactive` flag opens the installer window, so you can make the choices below:
+
+```bat
+winget install -e --id Oracle.MySQL --interactive
+```
+
+When **MySQL Configurator** opens:
+- keep port **3306**;
+- set a **root password** and note it down;
+- keep *"Configure MySQL Server as a Windows Service"* with the service name **MySQL84**.
+
+**Check the installation.** Close Command Prompt and open a new one, so it picks up the new programs. Then run:
+
+```bat
+py -3.13 --version
+```
+
+```bat
+git --version
+```
+
+```bat
+docker --version
+```
+
+The `docker` check applies to Route A only.
+
+</details>
+
+<details>
+<summary><b>macOS: install everything from Terminal</b></summary>
+
+Open **Terminal** (press Cmd+Space, type `Terminal`, press Enter). Install [Homebrew](https://brew.sh), the macOS package manager:
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+```
+
+When it finishes, run the two commands it prints under **"Next steps"**. They add `brew` to your PATH on Apple-silicon Macs. Then install Python and Git:
+
+```bash
+brew install python@3.13 git
+```
+
+**Route A: Docker.**
+
+```bash
+brew install --cask docker-desktop
+```
+
+```bash
+open -a Docker
+```
+
+Wait until Docker Desktop shows *Engine running*.
+
+**Route B: MySQL installed directly.**
+
+```bash
+brew install mysql@8.4
+```
+
+```bash
+brew services start mysql@8.4
+```
+
+The [MySQL Community Server `.dmg`](https://dev.mysql.com/downloads/mysql/) is an alternative. It is what the development machine uses.
+
+**Check the installation:**
+
+```bash
+python3.13 --version
+```
+
+```bash
+git --version
+```
+
+```bash
+docker --version
+```
+
+The `docker` check applies to Route A only.
+
+</details>
+
+<details>
+<summary><b>Linux (Ubuntu 24.04 or newer): install everything from Terminal</b></summary>
+
+```bash
+sudo apt update
+```
+
+```bash
+sudo apt install -y python3 python3-venv python3-pip git
+```
+
+**Route A: Docker.**
+
+```bash
+sudo apt install -y docker.io docker-compose-v2
+```
+
+```bash
+sudo usermod -aG docker $USER
+```
+
+Log out and back in, so `docker` works without `sudo`.
+
+**Route B: MySQL installed directly.**
+
+```bash
+sudo apt install -y mysql-server
+```
+
+**Check the installation.** `python3 --version` must report **3.12 or newer**:
+
+```bash
+python3 --version
+```
+
+```bash
+git --version
+```
+
+Older releases have Python that is too old for this project: Ubuntu 22.04 has 3.10, and Debian 12 has 3.11. On Ubuntu 22.04, install 3.12 from the deadsnakes PPA:
+
+```bash
+sudo add-apt-repository ppa:deadsnakes/ppa
+```
+
+```bash
+sudo apt install -y python3.12 python3.12-venv
+```
+
+Then use `python3.12` in place of `python3` in step 2.
+
+</details>
 
 **1. Clone the repository** (all platforms):
 
@@ -244,6 +419,8 @@ macOS / Linux:
 ```bash
 python3 -m venv .venv
 ```
+
+If `python3 --version` reports a version below 3.12, name the version explicitly instead: `python3.13 -m venv .venv` on macOS with Homebrew, or `python3.12 -m venv .venv` on Linux with the deadsnakes PPA.
 
 Windows (Command Prompt). The `py` launcher selects the Python version; use `py -3.12` if you have 3.12 instead of 3.13:
 
@@ -294,7 +471,7 @@ Edit `.env` and choose your own values for `MYSQL_PASSWORD` and `MYSQL_ROOT_PASS
 
 **6. Start MySQL**, using Option A or Option B.
 
-**Option A: MySQL in Docker** (all platforms; on Windows, start Docker Desktop first):
+**Option A: MySQL in Docker** (all platforms; Docker Desktop must be running on Windows and macOS):
 
 ```bash
 docker compose up -d
@@ -310,9 +487,9 @@ Wait until the `uswtdb-mysql` container shows `healthy`. The container creates t
 
 | | macOS | Linux | Windows |
 |---|---|---|---|
-| Install | [MySQL Community Server](https://dev.mysql.com/downloads/mysql/) `.dmg` (installs to `/usr/local/mysql`) | your distribution's `mysql-server` package | MySQL Installer: choose **Server only**, keep port 3306, and set a root password |
-| Start | System Settings → MySQL → Start | `sudo systemctl start mysql` | Runs as the Windows service `MySQL84`, which starts automatically. Otherwise open Command Prompt **as administrator** and run `net start MySQL84` |
-| Open the client | `/usr/local/mysql/bin/mysql -u root -p` | `sudo mysql` or `mysql -u root -p` | `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
+| Install | Step 0, Route B: `brew install mysql@8.4`, or the [`.dmg`](https://dev.mysql.com/downloads/mysql/), which installs to `/usr/local/mysql` | Step 0, Route B: `sudo apt install -y mysql-server` | Step 0, Route B: `winget install -e --id Oracle.MySQL --interactive` |
+| Start | Homebrew: `brew services start mysql@8.4`<br>`.dmg`: System Settings → MySQL → Start | `sudo systemctl start mysql` | Runs as the Windows service `MySQL84`, which starts automatically. Otherwise open Command Prompt **as administrator** and run `net start MySQL84` |
+| Open the client | Homebrew: `$(brew --prefix mysql@8.4)/bin/mysql -u root` (root has no password at first)<br>`.dmg`: `/usr/local/mysql/bin/mysql -u root -p` | `sudo mysql` or `mysql -u root -p` | `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
 
 In the client, as a MySQL administrator, create an empty database and a user:
 
@@ -327,7 +504,7 @@ Then set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER` and `MYSQL_P
 > **Verification status:**
 > - Docker isn't installed on the development machine, so **Option A has been reviewed but not executed**.
 > - Steps 12–15 were verified end to end on **macOS**, from a fresh copy of the repository with a separate, empty MySQL 8.4 server (Option B). See `reports/final_submission_report.md`.
-> - The **Windows** commands are standard equivalents and **have not been executed on a Windows machine**. Every pinned package publishes Windows (win_amd64) wheels for Python 3.12 and 3.13, and the code reads and writes its files as UTF-8 with platform-independent paths.
+> - The **Windows** commands are standard equivalents and **have not been executed on a Windows machine**. The step 0 install commands (winget, Homebrew, apt) have not been run either; the package names were checked against the winget, Homebrew and Ubuntu package indexes. Every pinned package publishes Windows (win_amd64) wheels for Python 3.12 and 3.13, and the code reads and writes its files as UTF-8 with platform-independent paths.
 
 ## 12. Database initialisation
 
@@ -452,7 +629,7 @@ All six Streamlit pages, run headlessly against MySQL. Writes `ui_tests.md`.
 | scikit-learn `InconsistentVersionWarning` or unpickling errors | Install the exact versions: `pip install -r requirements.txt` (the model was trained with scikit-learn 1.9.1) |
 | `ml_report.py` says model files are missing | Expected in a fresh clone. The committed report already holds the results; run `train_models.py` to regenerate everything |
 | `python: command not found` / `ModuleNotFoundError` / packages missing | Activate the virtual environment:<br>• macOS/Linux: `source .venv/bin/activate`<br>• Windows: `.venv\Scripts\activate.bat` |
-| Windows: `python` opens the Microsoft Store, or `'python' is not recognized` | Install Python from python.org with **"Add python.exe to PATH"** ticked, or use the launcher: `py -3.13 -m venv .venv`. You can also turn off the `python.exe` App execution alias in Settings → Apps → Advanced app settings |
+| Windows: `python` opens the Microsoft Store, or `'python' is not recognized` | Install Python with `winget install -e --id Python.Python.3.13`, then open a **new** Command Prompt. This README uses the `py -3.13` launcher, so `python` only has to work after the virtual environment is activated. You can also turn off the `python.exe` App execution alias in Settings → Apps → Advanced app settings |
 | Windows: `pip install` tries to compile NumPy or scikit-learn | You are on 32-bit Python or Python older than 3.12. Install 64-bit Python 3.12+, delete `.venv`, and recreate it |
 | Windows: `'mysql' is not recognized as an internal or external command` | The MySQL client is not on `PATH`. Call it with its full path: `"C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p` |
 | Streamlit page shows "Could not …" | The message names the cause. Usually MySQL isn't running or steps 12–13 haven't been done |
