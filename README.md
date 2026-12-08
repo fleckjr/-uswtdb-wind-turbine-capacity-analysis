@@ -81,7 +81,7 @@ flowchart LR
 | Area | Technology (tested version) |
 |---|---|
 | Database | MySQL 8.4 LTS (Docker image `mysql:8.4`; tested locally with MySQL 8.4.0) |
-| Language | Python 3.13.5 (3.11 or newer required by pandas 3 / NumPy 2.5) |
+| Language | Python 3.13.5 (3.12 or newer required: the pinned NumPy 2.5.5 needs Python ≥ 3.12) |
 | DB access | SQLAlchemy 2.0.58 + MySQL Connector/Python 26.10.0 |
 | Data / ML | pandas 3.1.1, NumPy 2.5.5, scikit-learn 1.9.1, joblib 1.6.0 |
 | Charts / UI | Plotly 7.2.0, Streamlit 1.67.0 |
@@ -215,10 +215,10 @@ All scores are on the same held-out test projects. Source: `ml_model_metric`, tr
 
 ## 11. Installation
 
-**Prerequisites:** Git, **Python 3.11+** (tested with 3.13.5), and either **Docker Desktop** or your own **MySQL 8.0/8.4** server. All commands run from the repository root.
+**Prerequisites:** Git, **Python 3.12+** (tested with 3.13.5; `pip install` fails on 3.11 because NumPy 2.5.5 requires 3.12), and either **Docker Desktop** or your own **MySQL 8.0/8.4** server. All commands run from the repository root.
 
 ```bash
-git clone <repository-url> uswtdb-capacity
+git clone https://github.com/fleckjr/-uswtdb-wind-turbine-capacity-analysis.git uswtdb-capacity
 ```
 
 ```bash
