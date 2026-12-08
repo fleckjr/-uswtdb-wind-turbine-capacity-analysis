@@ -78,7 +78,7 @@ def run_checks(engine):
         if re.search(r"mysql\+mysqlconnector://[^{]*:[^{]*@", txt) or re.search(r"password\s*=\s*['\"][^'\"]+['\"]", txt, re.I):
             leaks.append(path.name)
     check("database", "no hard-coded credentials or connection strings in src/ or scripts/", not leaks, leaks or "")
-    gi = (PROJECT_ROOT / ".gitignore").read_text()
+    gi = (PROJECT_ROOT / ".gitignore").read_text(encoding="utf-8")
     check("database", ".env (real credentials) is git-ignored", re.search(r"^\.env$", gi, re.M) is not None)
 
     # ------------------------------------------------------------ 2 model loading
@@ -122,7 +122,7 @@ def run_checks(engine):
     Xs = feature_frame(validate_input(TurbineInput(127, 89, 2021, 100, 0, "GE Wind", None, "TX", 32.5, -100.4), engine),
                        sel.features)
     check("preprocessing", "feature frame has exactly the model's columns, in order", list(Xs.columns) == sel.features)
-    src = (PROJECT_ROOT / "src/wtdb/prediction.py").read_text()
+    src = (PROJECT_ROOT / "src/wtdb/prediction.py").read_text(encoding="utf-8")
     check("preprocessing", "service does not re-implement encoding (no encoder/scaler/imputer constructed)",
           not re.search(r"OneHotEncoder\(|StandardScaler\(|SimpleImputer\(|ColumnTransformer\(", src))
     r1 = predict(TurbineInput(127, 89, 2021, 100, 0, "GE Wind", "GE2.8-127", "TX", 32.5, -100.4), save=False)
